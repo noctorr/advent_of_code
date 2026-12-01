@@ -1,3 +1,5 @@
+///@note PART 1 OF DAY 1
+
 #include <fstream>
 #include <string>
 #include <vector>
