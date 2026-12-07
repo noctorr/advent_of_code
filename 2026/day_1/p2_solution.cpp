@@ -1,4 +1,5 @@
-///@note PART 2 OF DAY 2
+///@note PART 1 OF DAY 1
+
 #include <fstream>
 #include <string>
 #include <vector>
@@ -7,15 +8,17 @@
 #include <algorithm>
 #include <numeric>
 #include <iostream>
-#include <array>
+#include <inplace_vector>
+
+struct my_pair final {
+    std::size_t first  { 0uz };
+    std::size_t second { 0uz };
+};
 
 int main() {
     std::ifstream input("input.txt", std::ios::in);
-    std::vector<std::pair<std::size_t, std::size_t>> refcount;
-    std::vector<std::size_t> ids;
-
-    refcount.reserve(1994);
-    ids.reserve(1994);
+    static std::inplace_vector<my_pair, 500> refcount;
+    static std::inplace_vector<std::size_t, 1993> ids;
 
     if ( !input )
         return EXIT_FAILURE;
@@ -24,65 +27,56 @@ int main() {
 
     while ( std::getline(input, current_line) ) {
         ids.push_back(
-            std::stoi(current_line)
+            std::stoul(current_line)
         );
     }
 
     for (
         std::size_t idx { 0uz };
-        idx < ids.size();
+        idx < ids.capacity();
         idx++
     ) {
         if ( refcount.size() > 0uz ) {
             bool is_unique = true;
-            for ( std::pair<std::size_t, std::size_t>& sub_obj : refcount ) {
-                if ( sub_obj.first == ids.at(idx) ) {
+            for ( my_pair& sub_obj : refcount ) {
+                if ( sub_obj.first == ids[idx] ) {
                     sub_obj.second += 1uz;
                     is_unique = false;
                 }
             }
 
             if ( is_unique ) {
-                refcount.emplace_back(
-                    ids.at(idx),
+                refcount.push_back({
+                    ids[idx],
                     1uz
+                }
                 );
             }
         } else {
-            refcount.emplace_back(
-                ids.at(idx),
+            refcount.push_back({
+                ids[idx],
                 1uz
+            }
             );
         }
     }
 
-    auto compare_op = [](
-            const std::pair<std::size_t, std::size_t>& lhs,
-            const std::pair<std::size_t, std::size_t>& rhs
-        ) {
-            return lhs.second < rhs.second;
-        };
-    std::array<std::size_t, 3> id_results;
+    constexpr auto compare_op = [](
+        my_pair lhs,
+        my_pair rhs
+    ) static -> bool {
+        return lhs.second < rhs.second;
+    };
 
-    for (
-        std::size_t idx { 0uz };
-        idx < id_results.size();
-        idx++
-    ) {
-        auto result_it = std::ranges::min_element(
-            refcount,
-            compare_op
-        );
+    std::ranges::sort(
+        refcount,
+        compare_op
+    );
 
-        id_results[idx] = result_it->first;
-        refcount.erase(result_it);
-    }
-
-    std::cout << std::accumulate(id_results.begin() + 1, id_results.end(), id_results[0], [](
-        std::size_t lhs, std::size_t rhs
+    std::cout << []( 
     ){
-        return lhs * rhs;
-    } ) << '\n';
+        return refcount[0].first * refcount[1].first * refcount[2].first;
+    }();
 
     return EXIT_SUCCESS;
 }
