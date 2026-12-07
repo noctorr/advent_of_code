@@ -20,7 +20,7 @@ int main() {
     static std::inplace_vector<my_pair, 500> refcount;
     static std::inplace_vector<std::size_t, 1993> ids;
 
-    if ( !input )
+    [[unlikely]] if ( !input )
         return EXIT_FAILURE;
 
     std::string current_line;
