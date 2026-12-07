@@ -73,10 +73,7 @@ int main() {
         compare_op
     );
 
-    std::cout << []( 
-    ){
-        return refcount[0].first * refcount[1].first * refcount[2].first;
-    }();
+    std::cout << (refcount[0].first * refcount[1].first * refcount[2].first);
 
     return EXIT_SUCCESS;
 }
