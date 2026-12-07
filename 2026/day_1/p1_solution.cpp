@@ -8,71 +8,75 @@
 #include <algorithm>
 #include <numeric>
 #include <iostream>
-#include <array>
+#include <inplace_vector>
+
+struct my_pair final {
+    std::size_t first  { 0uz };
+    std::size_t second { 0uz };
+};
 
 int main() {
     std::ifstream input("input.txt", std::ios::in);
-    static std::array<std::pair<std::size_t, std::size_t>, 1994> refcount;
-    static std::array<std::size_t, 1994> ids;
+    static std::inplace_vector<my_pair, 500> refcount;
+    static std::inplace_vector<std::size_t, 1993> ids;
 
     if ( !input )
         return EXIT_FAILURE;
 
     std::string current_line;
 
-    std::size_t curr_idx { 0uz };
     while ( std::getline(input, current_line) ) {
-        ids[curr_idx] = std::stoi(current_line);
-        ++curr_idx;
+        ids.push_back(
+            std::stoul(current_line)
+        );
     }
 
     for (
         std::size_t idx { 0uz };
-        idx < ids.size();
+        idx < ids.capacity();
         idx++
     ) {
         if ( refcount.size() > 0uz ) {
             bool is_unique = true;
-            for ( std::pair<std::size_t, std::size_t>& sub_obj : refcount ) {
-                if ( sub_obj.first == ids.at(idx) ) {
+            for ( my_pair& sub_obj : refcount ) {
+                if ( sub_obj.first == ids[idx] ) {
                     sub_obj.second += 1uz;
                     is_unique = false;
                 }
             }
 
             if ( is_unique ) {
-                refcount.emplace_back(
-                    ids.at(idx),
+                refcount.push_back({
+                    ids[idx],
                     1uz
+                }
                 );
             }
         } else {
-            refcount.emplace_back(
-                ids.at(idx),
+            refcount.push_back({
+                ids[idx],
                 1uz
+            }
             );
         }
     }
 
     constexpr auto compare_op = [](
-            const std::pair<std::size_t, std::size_t>& lhs,
-            const std::pair<std::size_t, std::size_t>& rhs
-        ) static {
-            return lhs.second < rhs.second;
-        };
+        my_pair lhs,
+        my_pair rhs
+    ) static -> bool {
+        return lhs.second > rhs.second;
+    };
 
     std::ranges::sort(
         refcount,
         compare_op
     );
 
-    std::cout << std::ranges::accumulate(
-        refcount.begin() + 1, refcount.begin() + 3, refcount[0], [](
-        std::size_t lhs, std::size_t rhs
-        ) {
-            return lhs * rhs;
-        }
-    ) << '\n';
+    std::cout << []( 
+    ){
+        return refcount[0].first * refcount[1].first * refcount[2].first;
+    }();
 
     return EXIT_SUCCESS;
 }
